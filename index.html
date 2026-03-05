@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QT Driver">
+<link rel="manifest" href="manifest.json">
+<title>QT Driver – Quick Towing</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --navy:#07111f;
+  --blue:#1a3d7c;
+  --bright:#1e56b0;
+  --accent:#f5a800;
+  --success:#00c48c;
+  --danger:#e63946;
+  --white:#fff;
+  --muted:#7a90b0;
+  --surface:#0d1f38;
+  --card:#112240;
+}
+
+html,body{
+  height:100%;
+  font-family:'DM Sans',sans-serif;
+  background:var(--navy);
+  color:var(--white);
+  overflow-x:hidden;
+}
+
+body{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  padding:24px 16px;
+}
+
+.app{width:100%;max-width:380px;}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:32px;}
+.truck{font-size:56px;margin-bottom:10px;display:block;}
+.brand{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:28px;font-weight:900;letter-spacing:-.3px;
+}
+.brand span{color:var(--accent);}
+.tagline{font-size:13px;color:var(--muted);margin-top:4px;}
+
+/* STATUS RING */
+.ring-wrap{
+  display:flex;justify-content:center;margin-bottom:28px;
+}
+.ring{
+  width:160px;height:160px;border-radius:50%;
+  border:4px solid var(--surface);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;
+  transition:border-color .4s,box-shadow .4s;
+  background:var(--card);
+}
+.ring.active{
+  border-color:var(--success);
+  box-shadow:0 0 0 8px rgba(0,196,140,.1),0 0 0 16px rgba(0,196,140,.05);
+  animation:ringPulse 2s infinite;
+}
+.ring.error{border-color:var(--danger);}
+@keyframes ringPulse{
+  0%,100%{box-shadow:0 0 0 8px rgba(0,196,140,.1),0 0 0 16px rgba(0,196,140,.05)}
+  50%{box-shadow:0 0 0 12px rgba(0,196,140,.15),0 0 0 24px rgba(0,196,140,.03)}
+}
+.ring-icon{font-size:40px;margin-bottom:6px;}
+.ring-status{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:16px;font-weight:700;letter-spacing:.3px;
+}
+.ring-status.on{color:var(--success);}
+.ring-status.off{color:var(--muted);}
+.ring-status.err{color:var(--danger);}
+
+/* INFO GRID */
+.grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:10px;margin-bottom:20px;
+}
+.cell{
+  background:var(--card);border-radius:14px;
+  padding:14px 12px;
+}
+.cell-label{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500;}
+.cell-val{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:18px;font-weight:800;color:var(--white);
+  font-variant-numeric:tabular-nums;
+}
+.cell-val.green{color:var(--success);}
+
+/* LAST UPDATE */
+.last-update{
+  text-align:center;font-size:12px;color:var(--muted);
+  margin-bottom:20px;
+}
+
+/* ERROR BOX */
+.err-box{
+  background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.3);
+  color:#ff8087;border-radius:12px;padding:12px 14px;
+  font-size:13px;margin-bottom:16px;display:none;
+}
+.err-box.show{display:block;}
+
+/* BUTTONS */
+.btn-start{
+  width:100%;padding:18px;
+  background:linear-gradient(135deg,var(--success),#00a876);
+  border:none;border-radius:16px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:22px;font-weight:800;letter-spacing:.3px;
+  color:var(--navy);cursor:pointer;
+  box-shadow:0 6px 24px rgba(0,196,140,.3);
+  transition:all .2s;margin-bottom:12px;
+}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,196,140,.4);}
+
+.btn-stop{
+  width:100%;padding:18px;
+  background:rgba(230,57,70,.1);
+  border:2px solid rgba(230,57,70,.3);
+  border-radius:16px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:22px;font-weight:800;
+  color:var(--danger);cursor:pointer;
+  transition:all .2s;margin-bottom:12px;
+}
+.btn-stop:hover{background:rgba(230,57,70,.2);}
+
+/* HINT */
+.hint{
+  background:var(--card);border-radius:14px;
+  padding:14px 16px;font-size:12px;
+  color:var(--muted);line-height:1.7;
+  text-align:center;
+}
+.hint strong{color:var(--accent);}
+
+/* INSTALL BANNER */
+.install-banner{
+  background:var(--card);border:1px solid rgba(245,168,0,.2);
+  border-radius:14px;padding:14px 16px;
+  display:none;margin-bottom:16px;
+  font-size:13px;color:var(--muted);
+}
+.install-banner.show{display:block;}
+.install-banner strong{color:var(--accent);display:block;margin-bottom:4px;}
+
+/* UPDATE COUNTER BADGE */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(0,196,140,.1);border:1px solid rgba(0,196,140,.2);
+  border-radius:100px;padding:3px 10px;
+  font-size:11px;color:var(--success);font-weight:600;
+  margin-bottom:20px;
+}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--success);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="truck">🚛</span>
+    <div class="brand">Quick <span>Towing</span></div>
+    <div class="tagline">Driver Location App</div>
+  </div>
+
+  <!-- BADGE -->
+  <div style="display:flex;justify-content:center;">
+    <div class="badge" id="badge" style="display:none;">
+      <div class="badge-dot"></div>
+      <span id="badgeText">0 updates sent</span>
+    </div>
+  </div>
+
+  <!-- RING -->
+  <div class="ring-wrap">
+    <div class="ring" id="ring">
+      <div class="ring-icon" id="ringIcon">📍</div>
+      <div class="ring-status off" id="ringStatus">OFFLINE</div>
+    </div>
+  </div>
+
+  <!-- INFO GRID -->
+  <div class="grid">
+    <div class="cell">
+      <div class="cell-label">Latitude</div>
+      <div class="cell-val" id="lat">--</div>
+    </div>
+    <div class="cell">
+      <div class="cell-label">Longitude</div>
+      <div class="cell-val" id="lng">--</div>
+    </div>
+    <div class="cell">
+      <div class="cell-label">Accuracy</div>
+      <div class="cell-val" id="acc">--</div>
+    </div>
+    <div class="cell">
+      <div class="cell-label">Status</div>
+      <div class="cell-val" id="connStatus">Idle</div>
+    </div>
+  </div>
+
+  <div class="last-update" id="lastUpdate">Not started yet</div>
+
+  <!-- ERROR -->
+  <div class="err-box" id="errBox"></div>
+
+  <!-- INSTALL HINT -->
+  <div class="install-banner" id="installBanner">
+    <strong>📲 Install as App</strong>
+    Tap the <strong>Share</strong> button in your browser → <strong>"Add to Home Screen"</strong> to use this like a real app!
+  </div>
+
+  <!-- BUTTONS -->
+  <button class="btn-start" id="btnStart" onclick="startTracking()">
+    🟢 Start Sharing Location
+  </button>
+  <button class="btn-stop" id="btnStop" onclick="stopTracking()" style="display:none;">
+    🔴 Stop Tracking
+  </button>
+
+  <!-- HINT -->
+  <div class="hint">
+    Keep this app <strong>open on your phone</strong> while on duty.<br>
+    Your location updates every <strong>30 seconds</strong> automatically.<br>
+    Customers will see your live position on the website map.
+  </div>
+
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────
+const SUPABASE_URL  = 'https://mglqsrmatrqfmuufpdpz.supabase.co'
+const SUPABASE_ANON = [
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+  '.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1nbHFzcm1hdHJxZm11dWZwZHB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2NDc4NTQsImV4cCI6MjA4ODIyMzg1NH0',
+  '.rSGlt2vFGprvm6V0SNta6H8v_uDqxWn1QhLky0NCh40'
+].join('')
+const DRIVER_ID     = 'driver_1'
+const INTERVAL_MS   = 30000 // 30 seconds
+
+// ── STATE ────────────────────────────────
+let timer    = null
+let count    = 0
+let isActive = false
+
+// ── PUSH LOCATION TO SUPABASE ────────────
+async function pushLocation(lat, lng, accuracy) {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/driver_locations`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON,
+        Authorization: `Bearer ${SUPABASE_ANON}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        driver_id: DRIVER_ID,
+        lat, lng, accuracy,
+        updated_at: new Date().toISOString()
+      })
+    }
+  )
+  if (!res.ok) throw new Error(`Supabase error: ${res.status}`)
+}
+
+// ── GET GPS + PUSH ────────────────────────
+function getAndPush() {
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords
+
+      try {
+        await pushLocation(lat, lng, accuracy)
+        count++
+
+        // Update UI
+        document.getElementById('lat').textContent     = lat.toFixed(5)
+        document.getElementById('lng').textContent     = lng.toFixed(5)
+        document.getElementById('acc').textContent     = `±${Math.round(accuracy)}m`
+        document.getElementById('connStatus').textContent = 'Live ✅'
+        document.getElementById('connStatus').className   = 'cell-val green'
+        document.getElementById('lastUpdate').textContent =
+          `Last sent: ${new Date().toLocaleTimeString('en-CA')} · ${count} total`
+        document.getElementById('badgeText').textContent  =
+          `${count} update${count !== 1 ? 's' : ''} sent`
+
+        hideError()
+      } catch (err) {
+        showError('Could not send to server: ' + err.message)
+      }
+    },
+    err => {
+      showError('GPS error: ' + err.message + ' — make sure location is allowed')
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+  )
+}
+
+// ── START ─────────────────────────────────
+function startTracking() {
+  if (!navigator.geolocation) {
+    showError('Geolocation is not supported on this device.')
+    return
+  }
+
+  isActive = true
+  setUI('active')
+  getAndPush()                          // immediately
+  timer = setInterval(getAndPush, INTERVAL_MS) // then every 30s
+}
+
+// ── STOP ──────────────────────────────────
+function stopTracking() {
+  clearInterval(timer)
+  timer = null
+  isActive = false
+  count = 0
+  setUI('idle')
+  document.getElementById('lat').textContent  = '--'
+  document.getElementById('lng').textContent  = '--'
+  document.getElementById('acc').textContent  = '--'
+  document.getElementById('connStatus').textContent = 'Idle'
+  document.getElementById('connStatus').className   = 'cell-val'
+  document.getElementById('lastUpdate').textContent = 'Not started yet'
+  document.getElementById('badge').style.display    = 'none'
+}
+
+// ── UI HELPERS ────────────────────────────
+function setUI(state) {
+  const ring      = document.getElementById('ring')
+  const ringIcon  = document.getElementById('ringIcon')
+  const ringStatus= document.getElementById('ringStatus')
+  const btnStart  = document.getElementById('btnStart')
+  const btnStop   = document.getElementById('btnStop')
+  const badge     = document.getElementById('badge')
+
+  if (state === 'active') {
+    ring.className       = 'ring active'
+    ringIcon.textContent = '📡'
+    ringStatus.textContent = 'LIVE'
+    ringStatus.className = 'ring-status on'
+    btnStart.style.display = 'none'
+    btnStop.style.display  = 'block'
+    badge.style.display    = 'inline-flex'
+  } else {
+    ring.className       = 'ring'
+    ringIcon.textContent = '📍'
+    ringStatus.textContent = 'OFFLINE'
+    ringStatus.className = 'ring-status off'
+    btnStart.style.display = 'block'
+    btnStop.style.display  = 'none'
+    badge.style.display    = 'none'
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('errBox')
+  el.textContent = '⚠️ ' + msg
+  el.classList.add('show')
+}
+function hideError() {
+  document.getElementById('errBox').classList.remove('show')
+}
+
+// ── SHOW INSTALL BANNER ON IOS ────────────
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+if (isIOS && !isStandalone) {
+  document.getElementById('installBanner').classList.add('show')
+}
+</script>
+
+<!-- Service Worker registration for PWA -->
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {})
+}
+</script>
+</body>
+</html>
